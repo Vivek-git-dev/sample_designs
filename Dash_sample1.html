@@ -1,0 +1,439 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Portfolio Metrics | Alabaster Core</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;500;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-base: #FFFFFF;
+            --alabaster-surface: #FDFDFD;
+            --alabaster-edge: #F0F0F0;
+            --stone-900: #121212;
+            --stone-600: #525252;
+            --stone-400: #A3A3A3;
+            --accent-success: #22C55E;
+            --accent-process: #3B82F6;
+            --shadow-soft: 0 12px 40px -12px rgba(0, 0, 0, 0.08);
+            --shadow-inset: inset 0 2px 4px rgba(0,0,0,0.02);
+            --transition-fluid: all 0.5s cubic-bezier(0.23, 1, 0.32, 1);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background-color: var(--bg-base);
+            color: var(--stone-900);
+            font-family: 'Inter', sans-serif;
+            overflow-x: hidden;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        .dashboard-container {
+            display: grid;
+            grid-template-columns: 280px 1fr;
+            min-height: 100vh;
+        }
+
+        /* --- Sidebar --- */
+        aside {
+            border-right: 1px solid var(--alabaster-edge);
+            padding: 48px 32px;
+            display: flex;
+            flex-direction: column;
+            gap: 60px;
+        }
+
+        .logo {
+            font-weight: 700;
+            letter-spacing: -1px;
+            font-size: 1.2rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .logo-mark {
+            width: 24px;
+            height: 24px;
+            background: var(--stone-900);
+            border-radius: 4px;
+        }
+
+        nav ul {
+            list-style: none;
+        }
+
+        nav li {
+            margin-bottom: 24px;
+            font-size: 0.9rem;
+            font-weight: 500;
+            color: var(--stone-400);
+            cursor: pointer;
+            transition: var(--transition-fluid);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        nav li:hover, nav li.active {
+            color: var(--stone-900);
+            transform: translateX(4px);
+        }
+
+        /* --- Main Content --- */
+        main {
+            padding: 48px 64px;
+            max-width: 1400px;
+            width: 100%;
+        }
+
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+            margin-bottom: 64px;
+        }
+
+        .header-title h1 {
+            font-size: 2.5rem;
+            font-weight: 700;
+            letter-spacing: -0.04em;
+            margin-bottom: 8px;
+        }
+
+        .header-title p {
+            color: var(--stone-400);
+            font-size: 0.95rem;
+        }
+
+        .status-pill {
+            padding: 8px 16px;
+            background: var(--alabaster-surface);
+            border: 1px solid var(--alabaster-edge);
+            border-radius: 100px;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.75rem;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            box-shadow: var(--shadow-inset);
+        }
+
+        .dot-pulse {
+            width: 6px;
+            height: 6px;
+            background: var(--accent-success);
+            border-radius: 50%;
+            box-shadow: 0 0 0 4px rgba(34, 197, 94, 0.1);
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0% { opacity: 1; }
+            50% { opacity: 0.4; }
+            100% { opacity: 1; }
+        }
+
+        /* --- Geometric Grid --- */
+        .metrics-grid {
+            display: grid;
+            grid-template-columns: repeat(12, 1fr);
+            grid-auto-rows: minmax(160px, auto);
+            gap: 24px;
+        }
+
+        .alabaster-card {
+            background: var(--alabaster-surface);
+            border: 1px solid var(--alabaster-edge);
+            padding: 32px;
+            position: relative;
+            overflow: hidden;
+            transition: var(--transition-fluid);
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            animation: entry-reveal 0.8s cubic-bezier(0.23, 1, 0.32, 1) forwards;
+            opacity: 0;
+            transform: translateY(20px);
+        }
+
+        .alabaster-card:hover {
+            box-shadow: var(--shadow-soft);
+            transform: translateY(-4px);
+            border-color: #E5E5E5;
+        }
+
+        .alabaster-card.span-8 { grid-column: span 8; }
+        .alabaster-card.span-4 { grid-column: span 4; }
+        .alabaster-card.span-6 { grid-column: span 6; }
+        .alabaster-card.row-2 { grid-row: span 2; }
+
+        .card-label {
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            color: var(--stone-400);
+            font-weight: 700;
+        }
+
+        .card-value {
+            font-size: 2.5rem;
+            font-weight: 700;
+            letter-spacing: -0.02em;
+            margin: 12px 0;
+        }
+
+        .data-mono {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.85rem;
+            color: var(--stone-600);
+        }
+
+        /* --- Custom Visualization Components --- */
+        .chart-container {
+            width: 100%;
+            height: 120px;
+            margin-top: 20px;
+            display: flex;
+            align-items: flex-end;
+            gap: 4px;
+        }
+
+        .bar {
+            flex: 1;
+            background: #F0F0F0;
+            border-radius: 2px;
+            transition: var(--transition-fluid);
+            min-height: 4px;
+        }
+
+        .bar:hover {
+            background: var(--stone-900);
+        }
+
+        .progress-track {
+            height: 4px;
+            width: 100%;
+            background: #F0F0F0;
+            margin: 16px 0;
+            position: relative;
+        }
+
+        .progress-fill {
+            position: absolute;
+            left: 0;
+            top: 0;
+            height: 100%;
+            background: var(--stone-900);
+            width: 68%;
+        }
+
+        .batch-log {
+            margin-top: 20px;
+        }
+
+        .log-entry {
+            display: flex;
+            justify-content: space-between;
+            padding: 12px 0;
+            border-bottom: 1px solid var(--alabaster-edge);
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.75rem;
+        }
+
+        .log-entry:last-child { border: none; }
+
+        @keyframes entry-reveal {
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .delay-1 { animation-delay: 0.1s; }
+        .delay-2 { animation-delay: 0.2s; }
+        .delay-3 { animation-delay: 0.3s; }
+        .delay-4 { animation-delay: 0.4s; }
+
+        /* --- Sparkline SVG --- */
+        .sparkline {
+            fill: none;
+            stroke: var(--stone-900);
+            stroke-width: 2;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+        }
+
+        .geometric-accent {
+            position: absolute;
+            top: -20px;
+            right: -20px;
+            width: 100px;
+            height: 100px;
+            background: radial-gradient(circle, rgba(0,0,0,0.02) 0%, transparent 70%);
+            pointer-events: none;
+        }
+
+    </style>
+</head>
+<body>
+
+    <div class="dashboard-container">
+        <aside>
+            <div class="logo">
+                <div class="logo-mark"></div>
+                ALABASTER
+            </div>
+            <nav>
+                <ul>
+                    <li class="active">Overview</li>
+                    <li>Portfolio Analysis</li>
+                    <li>Batch Scheduler</li>
+                    <li>Metrics Vault</li>
+                    <li>Compliance Logs</li>
+                    <li>System Health</li>
+                </ul>
+            </nav>
+            <div style="margin-top: auto;">
+                <div class="status-pill">
+                    <div class="dot-pulse"></div>
+                    NODE_01: ACTIVE
+                </div>
+            </div>
+        </aside>
+
+        <main>
+            <header>
+                <div class="header-title">
+                    <h1>Batch Operations</h1>
+                    <p>Real-time oversight for managed portfolio synchronization.</p>
+                </div>
+                <div class="data-mono" style="text-align: right;">
+                    LAST UPDATE: 2023.10.24 14:02:11<br>
+                    <span style="color: var(--stone-400)">TZ: UTC-05:00</span>
+                </div>
+            </header>
+
+            <div class="metrics-grid">
+                <!-- Large Status Card -->
+                <div class="alabaster-card span-8 delay-1">
+                    <div>
+                        <span class="card-label">Sync Proficiency</span>
+                        <div class="card-value">98.42%</div>
+                        <p class="data-mono">+0.12% from previous batch cycle</p>
+                    </div>
+                    <div class="chart-container">
+                        <div class="bar" style="height: 40%;"></div>
+                        <div class="bar" style="height: 60%;"></div>
+                        <div class="bar" style="height: 55%;"></div>
+                        <div class="bar" style="height: 80%;"></div>
+                        <div class="bar" style="height: 70%;"></div>
+                        <div class="bar" style="height: 90%;"></div>
+                        <div class="bar" style="height: 85%;"></div>
+                        <div class="bar" style="height: 100%;"></div>
+                        <div class="bar" style="height: 95%;"></div>
+                        <div class="bar" style="height: 88%;"></div>
+                        <div class="bar" style="height: 92%;"></div>
+                        <div class="bar" style="height: 98%;"></div>
+                    </div>
+                </div>
+
+                <!-- Circular Metric Card -->
+                <div class="alabaster-card span-4 delay-2">
+                    <span class="card-label">Active Jobs</span>
+                    <div class="card-value" style="font-size: 4rem;">12</div>
+                    <div class="data-mono">
+                        <span style="color: var(--accent-success)">●</span> 4 High Priority<br>
+                        <span style="color: var(--accent-process)">●</span> 8 Scheduled
+                    </div>
+                    <div class="geometric-accent"></div>
+                </div>
+
+                <!-- Jobs Detail -->
+                <div class="alabaster-card span-4 row-2 delay-3">
+                    <span class="card-label">Portfolio Health</span>
+                    <div style="margin-top: 40px;">
+                        <svg viewBox="0 0 100 40" class="sparkline">
+                            <path d="M0,35 Q10,10 20,25 T40,15 T60,30 T80,10 T100,20" />
+                        </svg>
+                    </div>
+                    <div>
+                        <div class="data-mono" style="margin-bottom: 8px;">Managed Assets</div>
+                        <div class="card-value" style="font-size: 1.8rem;">$4.2B</div>
+                        <div class="progress-track">
+                            <div class="progress-fill"></div>
+                        </div>
+                        <div class="data-mono" style="display: flex; justify-content: space-between;">
+                            <span>68% Threshold</span>
+                            <span>Target: $6B</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Execution Logs -->
+                <div class="alabaster-card span-8 delay-4">
+                    <span class="card-label">Execution Feed</span>
+                    <div class="batch-log">
+                        <div class="log-entry">
+                            <span>JOB_ID: #8829-X</span>
+                            <span style="color: var(--stone-400)">COMPLETED</span>
+                            <span>0.42ms</span>
+                        </div>
+                        <div class="log-entry">
+                            <span>JOB_ID: #8830-X</span>
+                            <span style="color: var(--accent-process)">RUNNING</span>
+                            <span>--</span>
+                        </div>
+                        <div class="log-entry">
+                            <span>JOB_ID: #8831-X</span>
+                            <span style="color: var(--stone-400)">QUEUED</span>
+                            <span>--</span>
+                        </div>
+                        <div class="log-entry">
+                            <span>JOB_ID: #8832-X</span>
+                            <span style="color: var(--stone-400)">QUEUED</span>
+                            <span>--</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Footer Summary -->
+                <div class="alabaster-card span-6 delay-4">
+                    <span class="card-label">Drift Variance</span>
+                    <div class="card-value">0.004%</div>
+                    <p class="data-mono">Standard deviation across 4,200 accounts.</p>
+                </div>
+
+                <div class="alabaster-card span-2 delay-4" style="background: var(--stone-900); color: white;">
+                    <span class="card-label" style="color: var(--stone-600);">Alerts</span>
+                    <div class="card-value" style="margin: 0;">00</div>
+                </div>
+
+                <div class="alabaster-card span-4 delay-4">
+                    <span class="card-label">Latency</span>
+                    <div class="card-value">14ms</div>
+                    <div class="data-mono">Node: US-EAST-1</div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        // Subtle interactivity: Randomly pulse bars to simulate live data
+        const bars = document.querySelectorAll('.bar');
+        setInterval(() => {
+            const randomBar = bars[Math.floor(Math.random() * bars.length)];
+            const currentHeight = parseInt(randomBar.style.height);
+            const drift = (Math.random() - 0.5) * 10;
+            const newHeight = Math.min(Math.max(currentHeight + drift, 20), 100);
+            randomBar.style.height = newHeight + '%';
+        }, 1000);
+    </script>
+</body>
+</html>
+
